@@ -1,13 +1,14 @@
 FROM google/cloud-sdk:alpine
-LABEL maintainer="Jamie <jamie@dynastic.co>"
-
-
-# Networking?
-RUN echo "nameserver 1.1.1.1" > /etc/resolv.conf
 
 # Install deps
-ADD setup.sh setup.sh
-RUN sh setup.sh && rm setup.sh
+# Update
+RUN apk update
+
+# Install pg_dump
+RUN apk add --no-cache postgresql14-client
+
+# Cleanup
+RUN rm -rf /var/cache/apk/*
 
 # Postgres Environment
 ENV POSTGRES_DATABASE **None**
@@ -24,7 +25,6 @@ ENV GCS_BACKUP_BUCKET **None**
 
 # Backup options
 ENV SCHEDULE **None**
-
 
 ADD run.sh run.sh
 ADD backup.sh backup.sh
